@@ -5,10 +5,7 @@ import com.codeborne.selenide.Configuration;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.*;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -52,18 +49,27 @@ public class WebTest {
 
     static Stream<Arguments> dataProviderForSelenideSiteMenuTest() {
         return Stream.of(
-                Arguments.of("EN", List.of("Quick start", "Docs", "FAQ", "Blog", "Javadoc", "Users", "Quotes")),
-                Arguments.of("RU", List.of("С чего начать?", "Док", "ЧАВО", "Блог", "Javadoc", "Пользователи", "Отзывы"))
+                Arguments.of(Lang.EN, List.of("Quick start", "Docs", "FAQ", "Blog", "Javadoc", "Users", "Quotes")),
+                Arguments.of(Lang.RU, List.of("С чего начать?", "Док", "ЧАВО", "Блог", "Javadoc", "Пользователи", "Отзывы"))
         );
     }
+
     @MethodSource("dataProviderForSelenideSiteMenuTest")
     @ParameterizedTest(name = "Для локали {0} отображаются кнопки {1}")
-void selenideSiteMenuTest(String lang, List<String> expectedButtons) {
+    void selenideSiteMenuTest(Lang lang, List<String> expectedButtons) {
         open("https://selenide.org/");
-        $$("#languages a").find(text(lang)).click();
+        $$("#languages a").find(text(lang.name())).click();
         $$(".main-menu-pages a")
                 .filter(visible)
                 .shouldHave(texts(expectedButtons));
 
+    }
+
+    @EnumSource(Lang.class)
+    @ParameterizedTest
+    void selenideMenuEnumTest(Lang lang) {
+        open("https://selenide.org/");
+        $$("#languages a").find(text(lang.name())).click();
+        $("#selenide-logo").shouldBe(visible);
     }
 }
